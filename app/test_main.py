@@ -1,6 +1,7 @@
+
 import pytest
 from unittest.mock import patch
-from app.main import cryptocurrency_action
+from unittest.mock import MagicMock
 
 
 @pytest.mark.parametrize(
@@ -16,11 +17,13 @@ from app.main import cryptocurrency_action
 )
 @patch("app.main.get_exchange_rate_prediction")
 def test_cryptocurrency_action(
-    mock_prediction,
-    current_rate,
-    prediction_rate,
-    expected
-):
+    mock_prediction: MagicMock,
+    current_rate: int,
+    prediction_rate: int,
+    expected: str,
+) -> None:
     mock_prediction.return_value = prediction_rate
+
+    from app.main import cryptocurrency_action
 
     assert cryptocurrency_action(current_rate) == expected
