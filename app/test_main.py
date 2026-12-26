@@ -1,27 +1,27 @@
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
-from app.main import get_exchange_rate_prediction
+import pytest
 
-
-def test_prediction_when_rate_is_higher() -> None:
-    response = Mock()
-    response.json.return_value = {"USD": {"rate_float": 10500.0}}
-    with patch("app.main.requests.get", return_value=response):
-        result = get_exchange_rate_prediction(10000)
-    assert result == "Buy more bitcoins!"
+from app.main import get_decision
 
 
-def test_prediction_when_rate_is_lower() -> None:
-    response = Mock()
-    response.json.return_value = {"USD": {"rate_float": 9500.0}}
-    with patch("app.main.requests.get", return_value=response):
-        result = get_exchange_rate_prediction(10000)
-    assert result == "Do not buy bitcoins!"
-
-
-def test_prediction_when_rate_is_equal() -> None:
-    response = Mock()
-    response.json.return_value = {"USD": {"rate_float": 10000.0}}
-    with patch("app.main.requests.get", return_value=response):
-        result = get_exchange_rate_prediction(10000)
-    assert result == "Do not buy bitcoins!"
+@pytest.mark.parametrize(
+    "prediction, expected",
+    [
+        (110, "Buy"),
+        (106, "Buy"),
+        (105, "Do nothing"),
+        (100, "Do nothing"),
+        (95, "Do nothing"),
+        (94, "Sell"),
+        (90, "Sell"),
+    ],
+)
+def test_get_decision(prediction: int, expected: str) -> None:
+    with patch(
+        "app.main.get_exchange_rate_prediction",
+        return_value=prediction,
+    ) as mock_prediction:
+        result = get_decision("BTC", 100)
+    assert result == expected
+    mock_prediction.assert_called_once_with("BTC")
