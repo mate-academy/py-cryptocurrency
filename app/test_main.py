@@ -1,4 +1,3 @@
-
 from unittest.mock import MagicMock, patch
 
 from app.main import cryptocurrency_action
@@ -43,4 +42,3 @@ def test_do_nothing_at_exactly_5_percent_lower(
     mock_prediction.return_value = 95
 
     assert cryptocurrency_action(100) == "Do nothing"
-
